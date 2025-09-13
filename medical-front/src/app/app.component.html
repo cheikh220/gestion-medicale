@@ -1,0 +1,9 @@
+<div class="app-container">
+  <!-- Conteneur des particules d'arrière-plan -->
+  <div class="background-particles" id="particlesContainer"></div>
+  
+  <app-header *ngIf="authService.isAuthenticated()"></app-header>
+  <main class="container-fluid p-0">
+    <router-outlet></router-outlet>
+  </main>
+</div>

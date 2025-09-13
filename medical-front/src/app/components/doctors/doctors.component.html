@@ -1,0 +1,123 @@
+<div class="container">
+  <div class="page-header">
+    <h1 class="page-title">
+      <i class="fas fa-user-md"></i>
+      Nos Médecins
+    </h1>
+    <p class="page-subtitle">Trouvez le professionnel de santé qui correspond à vos besoins</p>
+  </div>
+
+  <div class="search-section">
+    <div class="search-header">
+      <h2>
+        <i class="fas fa-search"></i>
+        Trouvez votre médecin
+      </h2>
+    </div>
+    
+    <div class="search-form">
+      <div class="form-group">
+        <label>Spécialité</label>
+        <select [(ngModel)]="searchTerm.specialite">
+          <option value="">Toutes les spécialités</option>
+          <option *ngFor="let s of specialties" [value]="s.id">{{ s.nom }}</option>
+        </select>
+
+      </div>
+      
+      <div class="form-group">
+        <label>Lieu</label>
+        <input type="text" class="form-control" placeholder="Ville ou quartier" 
+               [(ngModel)]="searchTerm.lieu" (input)="searchDoctors()">
+      </div>
+      
+      <div class="form-group">
+        <label>Nom du médecin</label>
+        <input type="text" class="form-control" placeholder="Nom ou prénom" 
+               [(ngModel)]="searchTerm.nom" (input)="searchDoctors()">
+      </div>
+      
+      <button class="btn btn-primary search-btn" (click)="searchDoctors()">
+        <i class="fas fa-search"></i>
+        Rechercher
+      </button>
+
+      <button *ngIf="hasSearched" class="btn btn-secondary search-btn" (click)="clearSearch()">
+        <i class="fas fa-times"></i>
+        Effacer
+      </button>
+    </div>
+  </div>
+
+  <div *ngIf="isLoading" class="loading-state">
+    <i class="fas fa-spinner fa-spin fa-2x"></i>
+    <p>Chargement des médecins...</p>
+  </div>
+
+  <div *ngIf="!isLoading && filteredDoctors.length === 0 && hasSearched" class="empty-state">
+    <i class="fas fa-search fa-3x"></i>
+    <h3>Aucun médecin trouvé</h3>
+    <p>Aucun médecin ne correspond à vos critères de recherche.</p>
+    <button class="btn btn-primary" (click)="clearSearch()">
+      <i class="fas fa-undo"></i>
+      Voir tous les médecins
+    </button>
+  </div>
+
+  <div *ngIf="!isLoading && filteredDoctors.length === 0 && !hasSearched" class="empty-state">
+    <i class="fas fa-user-md fa-3x"></i>
+    <h3>Aucun médecin disponible</h3>
+    <p>Il n'y a actuellement aucun médecin inscrit sur la plateforme.</p>
+  </div>
+
+  <div class="cards-grid" *ngIf="!isLoading && filteredDoctors.length > 0">
+    <div class="card doctor-card" *ngFor="let doctor of filteredDoctors">
+      <div class="doctor-header">
+        <div class="doctor-avatar">
+          <i class="fas fa-user-md"></i>
+        </div>
+        <div class="doctor-badge">
+          <span class="badge badge-primary">{{getSpecialtyName(doctor)}}</span>
+        </div>
+      </div>
+      
+      <div class="doctor-info">
+        <h3>{{getDoctorDisplayName(doctor)}}</h3>
+        
+
+        
+        <div class="doctor-location">
+          <i class="fas fa-map-marker-alt"></i>
+          {{getLocation(doctor)}}
+        </div>
+        
+        <div class="doctor-price">
+          <i class="fas fa-money-bill-wave"></i>
+          Consultation : {{doctor.tarif_consultation || 'N/C'}} FCFA
+        </div>
+        
+        <p class="doctor-description">
+          Spécialiste en {{getSpecialtyName(doctor)}} avec une grande expérience.
+        </p>
+        
+        <button class="btn btn-primary w-100" (click)="takeAppointment(doctor)">
+          <i class="fas fa-calendar-plus"></i>
+          Prendre RDV
+        </button>
+
+        <button class="btn btn-outline-primary w-100 mt-2">
+          <i class="fas fa-info-circle"></i>
+          Plus d'informations
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="!isLoading && filteredDoctors.length > 0" class="results-count">
+    <p>{{filteredDoctors.length}} médecin(s) trouvé(s)</p>
+    <button *ngIf="hasSearched" class="btn btn-link" (click)="clearSearch()">
+      <i class="fas fa-times"></i>
+      Effacer les filtres
+    </button>
+  </div>
+</div>

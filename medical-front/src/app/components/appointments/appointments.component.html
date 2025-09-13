@@ -1,0 +1,102 @@
+<div class="container">
+  <div class="page-header">
+    <h1 class="page-title">
+      <i class="fas fa-calendar-alt"></i>
+      Mes Rendez-vous
+    </h1>
+    <p class="page-subtitle">Gérez tous vos rendez-vous médicaux</p>
+  </div>
+
+  <div class="action-buttons">
+    <button class="btn btn-primary">
+      <i class="fas fa-plus"></i>
+      Nouveau RDV
+    </button>
+    <button class="btn btn-outline-primary">
+      <i class="fas fa-filter"></i>
+      Filtrer
+    </button>
+    <button class="btn btn-outline-primary">
+      <i class="fas fa-download"></i>
+      Exporter PDF
+    </button>
+  </div>
+
+  <div *ngIf="isLoading" class="loading-state">
+    <i class="fas fa-spinner fa-spin"></i>
+    <p>Chargement de vos rendez-vous...</p>
+  </div>
+
+  <div *ngIf="!isLoading && appointments.length === 0" class="empty-state">
+    <i class="fas fa-calendar-times fa-3x"></i>
+    <h3>Aucun rendez-vous</h3>
+    <p>Vous n'avez aucun rendez-vous planifié pour le moment.</p>
+    <button class="btn btn-primary">
+      <i class="fas fa-plus"></i>
+      Prendre un rendez-vous
+    </button>
+  </div>
+
+  <div class="cards-grid" *ngIf="!isLoading && appointments.length > 0">
+    <div class="card appointment-card" *ngFor="let appointment of appointments">
+      <div class="appointment-header">
+        <div class="appointment-date">
+          {{ dateFormatService.formatDisplayDate(appointment.date_rdv) }} - {{ dateFormatService.formatDisplayTime(appointment.heure_rdv) }}
+        </div>
+        <div class="appointment-status" [ngClass]="getStatusClass(appointment.statut)">
+          {{ getStatusText(appointment.statut) }}
+        </div>
+      </div>
+      
+      <div class="appointment-content">
+        <h4>Dr. {{ appointment.medecin?.user?.prenom }} {{ appointment.medecin?.user?.nom }}</h4>
+        <p class="specialty">{{ appointment.medecin?.specialite?.nom }}</p>
+        
+        <div class="appointment-details">
+          <div class="detail-item">
+            <i class="fas fa-map-marker-alt"></i>
+            <span>{{ appointment.medecin?.adresse_cabinet }}, {{ appointment.medecin?.ville }}</span>
+          </div>
+          
+          <div class="detail-item">
+            <i class="fas fa-money-bill-wave"></i>
+            <span>Montant: {{ appointment.montant }} FCFA - 
+              <strong [ngClass]="{
+                'text-success': appointment.statut_paiement === 'paye',
+                'text-danger': appointment.statut_paiement !== 'paye'
+              }">
+                {{ appointment.statut_paiement === 'paye' ? 'Payé' : 'Non payé' }}
+              </strong>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div class="appointment-actions">
+        <button *ngIf="appointment.statut_paiement !== 'paye'" 
+                class="btn btn-primary" 
+                (click)="payAppointment(appointment)">
+          <i class="fas fa-credit-card"></i>
+          Payer
+        </button>
+        
+        <button *ngIf="appointment.statut_paiement === 'paye'" 
+                class="btn btn-primary" 
+                (click)="downloadJustificatif(appointment)">
+          <i class="fas fa-download"></i>
+          PDF
+        </button>
+        
+        <button class="btn btn-outline-primary" 
+                (click)="cancelAppointment(appointment)">
+          <i class="fas fa-times"></i>
+          Annuler
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="!isLoading && appointments.length > 0" class="results-count">
+    {{ appointments.length }} rendez-vous planifié(s)
+  </div>
+</div>

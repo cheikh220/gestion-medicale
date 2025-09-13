@@ -1,0 +1,121 @@
+<div class="auth-container">
+  <div class="auth-header">
+    <h2 class="auth-title">
+      <i class="fas fa-user-plus"></i>
+      Inscription
+    </h2>
+    <p class="auth-subtitle">Créez votre compte MediPlatform</p>
+  </div>
+
+  <form class="auth-form" (ngSubmit)="onSubmit()">
+    <div class="form-row">
+      <div class="form-group">
+        <label for="prenom">Prénom</label>
+        <input type="text" id="prenom" class="form-control" 
+               [class.is-invalid]="hasError('prenom')"
+               placeholder="Votre prénom" 
+               [(ngModel)]="userData.prenom" name="prenom" required>
+        <div class="invalid-feedback" *ngIf="hasError('prenom')">
+          {{ getError('prenom') }}
+        </div>
+      </div>
+      
+      <div class="form-group">
+        <label for="nom">Nom</label>
+        <input type="text" id="nom" class="form-control" 
+               [class.is-invalid]="hasError('nom')"
+               placeholder="Votre nom" 
+               [(ngModel)]="userData.nom" name="nom" required>
+        <div class="invalid-feedback" *ngIf="hasError('nom')">
+          {{ getError('nom') }}
+        </div>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="email">Email</label>
+      <input type="email" id="email" class="form-control" 
+             [class.is-invalid]="hasError('email')"
+             placeholder="votre@email.com" 
+             [(ngModel)]="userData.email" name="email" required>
+      <div class="invalid-feedback" *ngIf="hasError('email')">
+        {{ getError('email') }}
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="telephone">Téléphone</label>
+      <input type="tel" id="telephone" class="form-control" 
+             [class.is-invalid]="hasError('telephone')"
+             placeholder="+221 XX XXX XX XX" 
+             [(ngModel)]="userData.telephone" name="telephone">
+      <div class="invalid-feedback" *ngIf="hasError('telephone')">
+        {{ getError('telephone') }}
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="date_naissance">Date de naissance</label>
+      <input type="date" id="date_naissance" class="form-control" 
+             [class.is-invalid]="hasError('date_naissance')"
+             [(ngModel)]="userData.date_naissance" name="date_naissance">
+      <div class="invalid-feedback" *ngIf="hasError('date_naissance')">
+        {{ getError('date_naissance') }}
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for="password">Mot de passe</label>
+        <input type="password" id="password" class="form-control" 
+               [class.is-invalid]="hasError('password')"
+               placeholder="Mot de passe (min. 8 caractères)" 
+               [(ngModel)]="userData.password" name="password" required minlength="8">
+        <div class="invalid-feedback" *ngIf="hasError('password')">
+          {{ getError('password') }}
+        </div>
+      </div>
+      
+      <div class="form-group">
+        <label for="password_confirmation">Confirmer le mot de passe</label>
+        <input type="password" id="password_confirmation" class="form-control" 
+               [class.is-invalid]="hasError('password_confirmation')"
+               placeholder="Confirmer le mot de passe" 
+               [(ngModel)]="userData.password_confirmation" name="password_confirmation" required>
+        <div class="invalid-feedback" *ngIf="hasError('password_confirmation')">
+          {{ getError('password_confirmation') }}
+        </div>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="type">Type de compte</label>
+      <select id="type" class="form-control" 
+              [class.is-invalid]="hasError('type')"
+              [(ngModel)]="userData.type" name="type" required>
+        <option value="">Sélectionnez votre profil</option>
+        <option value="patient">Patient</option>
+        <option value="medecin">Médecin</option>
+      </select>
+      <div class="invalid-feedback" *ngIf="hasError('type')">
+        {{ getError('type') }}
+      </div>
+    </div>
+
+    <div *ngIf="errorMessage" class="alert alert-danger">
+      <i class="fas fa-exclamation-circle"></i>
+      {{ errorMessage }}
+    </div>
+
+    <button type="submit" class="btn btn-primary w-100" [disabled]="isLoading">
+      <i class="fas fa-user-plus"></i>
+      {{ isLoading ? 'Création en cours...' : 'Créer mon compte' }}
+    </button>
+
+    <div class="auth-footer">
+      <p>Déjà un compte ? 
+        <a routerLink="/login" class="auth-link">Se connecter</a>
+      </p>
+    </div>
+  </form>
+</div>

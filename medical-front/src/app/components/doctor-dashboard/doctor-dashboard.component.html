@@ -1,0 +1,299 @@
+<div class="container">
+  <div class="page-header">
+    <h1 class="page-title">
+      <i class="fas fa-user-md"></i>
+      Tableau de Bord Médecin
+    </h1>
+    <p class="page-subtitle">Gestion de votre cabinet médical</p>
+  </div>
+
+  <!-- Message d'erreur -->
+  <div *ngIf="hasError" class="error-message-banner">
+    <i class="fas fa-exclamation-triangle"></i>
+    <span>{{ errorMessage }}</span>
+    <button class="btn-retry" (click)="retryLoading()">
+      <i class="fas fa-redo"></i> Réessayer
+    </button>
+  </div>
+
+  <div *ngIf="isLoading" class="loading-state">
+    <i class="fas fa-spinner fa-spin fa-2x"></i>
+    <p>Chargement de vos données...</p>
+  </div>
+
+  <div *ngIf="!isLoading" class="dashboard-sections">
+    <!-- Statistiques -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon">
+          <i class="fas fa-calendar-day"></i>
+        </div>
+        <div class="stat-content">
+          <div class="stat-number">{{ todayAppointments.length }}</div>
+          <div class="stat-label">RDV aujourd'hui</div>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon">
+          <i class="fas fa-calendar-week"></i>
+        </div>
+        <div class="stat-content">
+          <div class="stat-number">{{ upcomingAppointments.length }}</div>
+          <div class="stat-label">RDV à venir</div>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon">
+          <i class="fas fa-clock"></i>
+        </div>
+        <div class="stat-content">
+          <div class="stat-number">{{ timeSlots.length }}</div>
+          <div class="stat-label">Plages horaires</div>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon">
+          <i class="fas fa-money-bill-wave"></i>
+        </div>
+        <div class="stat-number">
+          {{ totalRevenue | number:'1.2-2' }} FCFA
+          <div class="stat-label">Revenu ce mois</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section principale -->
+    <div>
+      
+      <!-- Rendez-vous du jour -->
+      <div class="section-card">
+        <h3>
+          <i class="fas fa-calendar-day"></i>
+          Rendez-vous d'aujourd'hui
+        </h3>
+        
+        <div *ngIf="todayAppointments.length === 0" class="empty-state">
+          <i class="fas fa-calendar-times fa-3x"></i>
+          <h4>Aucun rendez-vous aujourd'hui</h4>
+          <p>Vous n'avez pas de rendez-vous prévu aujourd'hui.</p>
+        </div>
+
+        <div *ngFor="let appointment of todayAppointments" class="appointment-item">
+          <div class="appointment-info">
+            <h4>{{ appointment.heure_rdv }} - {{ appointment.patient?.prenom }} {{ appointment.patient?.nom }}</h4>
+            <p><strong>Motif:</strong> {{ appointment.motif || 'Non spécifié' }}</p>
+            
+            <p><strong>Statut paiement:</strong> 
+              <span class="status-badge" [ngClass]="getPaymentStatusClass(appointment.statut_paiement)">
+                {{ getPaymentStatusText(appointment.statut_paiement) }}
+              </span>
+            </p>
+            <span class="status-badge" [class]="'status-' + appointment.statut">
+              {{ getStatusText(appointment.statut) }}
+            </span>
+          </div>
+          <div class="appointment-actions">
+            <button class="btn btn-primary btn-sm" (click)="viewPatientDetails(appointment.patient)">
+              <i class="fas fa-user"></i>
+              Détails
+            </button>
+            <button *ngIf="appointment.statut === 'en_attente'" 
+                    class="btn btn-success btn-sm"
+                    (click)="updateAppointmentStatus(appointment.id, 'confirme')">
+              <i class="fas fa-check"></i>
+              Confirmer
+            </button>
+            <button *ngIf="appointment.statut !== 'annule' && appointment.statut !== 'termine'"
+                    class="btn btn-danger btn-sm"
+                    (click)="updateAppointmentStatus(appointment.id, 'annule')">
+              <i class="fas fa-times"></i>
+              Refuser
+            </button>
+            <button *ngIf="appointment.statut === 'confirme'"
+                    class="btn btn-secondary btn-sm"
+                    (click)="updateAppointmentStatus(appointment.id, 'termine')">
+              <i class="fas fa-check-circle"></i>
+              Terminer
+            </button>
+            <button class="btn btn-warning btn-sm" (click)="downloadJustificatif(appointment.id)">
+              <i class="fas fa-file-pdf"></i>
+              PDF
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Gestion des plages horaires -->
+      <div class="section-card">
+        <h3>
+          <i class="fas fa-clock"></i>
+          Gestion des Plages Horaires
+        </h3>
+
+        <button class="btn btn-primary mb-3" (click)="isAddingTimeSlot = !isAddingTimeSlot">
+          <i class="fas fa-plus"></i>
+          Ajouter une plage horaire
+        </button>
+
+        <!-- Formulaire d'ajout -->
+        <div *ngIf="isAddingTimeSlot" class="time-slot-form">
+          <div class="form-row">
+            <input type="date" class="form-control"
+                [(ngModel)]="newTimeSlot.date"
+                [min]="getMinDate()">
+            <div class="form-group">
+              <label>Heure de début</label>
+              <input type="time" class="form-control" 
+                     [(ngModel)]="newTimeSlot.heure_debut">
+            </div>
+            <div class="form-group">
+              <label>Heure de fin</label>
+              <input type="time" class="form-control" 
+                     [(ngModel)]="newTimeSlot.heure_fin">
+            </div>
+          </div>
+          <div class="form-actions">
+            <button class="btn btn-success" (click)="addTimeSlot()">
+              <i class="fas fa-save"></i>
+              Enregistrer
+            </button>
+            <button class="btn btn-secondary" (click)="isAddingTimeSlot = false">
+              <i class="fas fa-times"></i>
+              Annuler
+            </button>
+          </div>
+        </div>
+
+        <!-- Liste des plages horaires -->
+        <div *ngIf="timeSlots.length === 0" class="empty-state">
+          <i class="fas fa-clock fa-3x"></i>
+          <h4>Aucune plage horaire définie</h4>
+          <p>Ajoutez vos disponibilités pour permettre aux patients de prendre rendez-vous.</p>
+        </div>
+
+        <div class="time-slots-list">
+          <div *ngFor="let slot of getFilteredTimeSlots()" class="time-slot-item">
+            <div class="slot-info">
+              <h4>{{ slot.date | date:'dd/MM/yyyy' }} à {{ slot.heure_debut }}</h4>
+              <p>{{ slot.heure_debut }} - {{ slot.heure_fin }}</p>
+              <span class="badge" [class.badge-success]="slot.disponible" 
+                    [class.badge-secondary]="!slot.disponible">
+                {{ slot.disponible ? 'Disponible' : 'Indisponible' }}
+              </span>
+            </div>
+            <div class="slot-actions">
+             <button class="btn btn-sm" 
+                      [class.btn-success]="!slot.disponible"
+                      [class.btn-warning]="slot.disponible"
+                      (click)="updateTimeSlotAvailability(slot, !slot.disponible)">
+                {{ slot.disponible ? 'Rendre indisponible' : 'Rendre disponible' }}
+              </button>
+              <button class="btn btn-danger btn-sm" (click)="deleteTimeSlot(slot.id)">
+                <i class="fas fa-trash"></i>
+                Supprimer
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Rendez-vous à venir -->
+      <div class="section-card">
+        <h3>
+          <i class="fas fa-calendar-check"></i>
+          Rendez-vous à venir
+        </h3>
+        
+        <div *ngIf="upcomingAppointments.length === 0" class="empty-state">
+          <i class="fas fa-calendar-plus fa-3x"></i>
+          <h4>Aucun rendez-vous à venir</h4>
+          <p>Vous n'avez pas de rendez-vous prévu dans les prochains jours.</p>
+        </div>
+
+        <div *ngFor="let appointment of upcomingAppointments" class="appointment-item">
+          <div class="appointment-info">
+            <h4>{{ appointment.date_rdv | date:'fullDate':'':'fr' }} à {{ appointment.heure_rdv }}</h4>
+            <p><strong>Patient:</strong> {{ appointment.patient?.prenom }} {{ appointment.patient?.nom }}</p>
+            <p><strong>Motif:</strong> {{ appointment.motif || 'Non spécifié' }}</p>
+            
+           <span class="status-badge" [class]="'status-' + appointment.statut">
+              {{ getStatusText(appointment.statut) }}
+            </span>
+          </div>
+          <div class="appointment-actions">
+            <button class="btn btn-primary btn-sm" (click)="viewPatientDetails(appointment.patient)">
+              <i class="fas fa-user"></i>
+              Détails
+            </button>
+            <button *ngIf="appointment.statut === 'en_attente'" 
+                    class="btn btn-success btn-sm"
+                    (click)="updateAppointmentStatus(appointment.id, 'confirme')">
+              <i class="fas fa-check"></i>
+              Confirmer
+            </button>
+            <button *ngIf="appointment.statut !== 'annule' && appointment.statut !== 'termine'"
+                    class="btn btn-danger btn-sm"
+                    (click)="updateAppointmentStatus(appointment.id, 'annule')">
+              <i class="fas fa-times"></i>
+              Refuser
+            </button>
+            <button class="btn btn-warning btn-sm" (click)="downloadJustificatif(appointment.id)">
+              <i class="fas fa-file-pdf"></i>
+              PDF
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Actions rapides -->
+    <div class="section-card">
+      <h3>
+        <i class="fas fa-bolt"></i>
+        Actions rapides
+      </h3>
+      <div class="quick-actions">
+        <button class="btn btn-primary" (click)="refreshData()">
+          <i class="fas fa-sync"></i>
+          Actualiser
+        </button>
+        <button class="btn btn-secondary" (click)="isAddingTimeSlot = true">
+          <i class="fas fa-plus-circle"></i>
+          Nouvelle plage
+        </button>
+        <button class="btn btn-outline-primary" (click)="viewAllAppointments()">
+          <i class="fas fa-list"></i>
+          Tous les RDV
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal pour les détails du patient -->
+<div *ngIf="selectedPatient" class="modal-overlay" (click)="closeModal()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3>
+        <i class="fas fa-user-injured"></i>
+        Détails du patient
+      </h3>
+      <button class="close-btn" (click)="closeModal()">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="patient-details">
+        <p><strong>Nom complet:</strong> {{ selectedPatient.prenom }} {{ selectedPatient.nom }}</p>
+        <p><strong>Date de naissance:</strong> {{ selectedPatient.date_naissance | date:'mediumDate':'':'fr' }}</p>
+        <p><strong>Téléphone:</strong> {{ selectedPatient.telephone || 'Non renseigné' }}</p>
+        <p><strong>Email:</strong> {{ selectedPatient.email || 'Non renseigné' }}</p>
+        <p><strong>Adresse:</strong> {{ selectedPatient.adresse || 'Non renseignée' }}</p>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" (click)="closeModal()">Fermer</button>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,128 @@
+<div class="container">
+  <div class="page-header">
+    <h1 class="page-title">
+      <i class="fas fa-calendar-plus"></i>
+      Prise de Rendez-vous
+    </h1>
+  </div>
+
+  <div *ngIf="isLoading" class="loading-state">
+    <i class="fas fa-spinner fa-spin"></i>
+    <p>Chargement des informations...</p>
+  </div>
+
+  <div *ngIf="!isLoading && doctor" class="booking-container">
+    <!-- Informations du médecin -->
+    <div class="doctor-info-card">
+      <div class="doctor-header">
+        <div class="doctor-avatar">
+          <i class="fas fa-user-md"></i>
+        </div>
+        <div class="doctor-details">
+          <h3>Dr. {{doctor.user?.prenom}} {{doctor.user?.nom}}</h3>
+          <p class="specialty">{{doctor.specialite?.nom}}</p>
+          <p class="location">
+            <i class="fas fa-map-marker-alt"></i>
+            {{doctor.adresse_cabinet}}, {{doctor.ville}}
+          </p>
+          <p class="price">
+            <i class="fas fa-money-bill-wave"></i>
+            Consultation : {{doctor.tarif_consultation}} FCFA
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Formulaire de réservation -->
+    <div class="booking-form">
+      <h3>Choisissez une date et une heure</h3>
+
+      <div class="form-group">
+        <label for="appointmentDate">Date</label>
+        <input type="date" id="appointmentDate" class="form-control"
+               [min]="getMinDate()" [max]="getMaxDate()"
+               [(ngModel)]="selectedDate" (change)="onDateChange()" required>
+      </div>
+
+      <div class="form-group" *ngIf="selectedDate">
+        <label for="appointmentTime">Heure</label>
+        <select id="appointmentTime" class="form-control" 
+                    [(ngModel)]="selectedTime" 
+                    (change)="onTimeSelectionChange()" 
+                    required>
+              <option value="">Sélectionnez une heure</option>
+              <option *ngFor="let slot of availableSlots" 
+                      [value]="slot.heure_debut + ' - ' + slot.heure_fin">
+                {{slot.heure_debut}} - {{slot.heure_fin}}
+              </option>
+        </select>
+  </div>
+
+      <div class="form-group" *ngIf="selectedTime">
+        <label>Mode de paiement</label>
+        <div class="payment-options">
+          <label class="payment-option">
+            <input type="radio" name="paymentMethod" value="online" 
+                   [(ngModel)]="paymentMethod" checked>
+            <div class="payment-card">
+              <i class="fas fa-credit-card"></i>
+              <span>Paiement en ligne</span>
+              <small>Paiement sécurisé par carte</small>
+            </div>
+          </label>
+          
+          <label class="payment-option">
+            <input type="radio" name="paymentMethod" value="cabinet" 
+                   [(ngModel)]="paymentMethod">
+            <div class="payment-card">
+              <i class="fas fa-money-bill-wave"></i>
+              <span>Paiement au cabinet</span>
+              <small>Paiement en espèces à la consultation</small>
+            </div>
+          </label>
+        </div>
+      </div>
+
+      <div class="booking-summary" *ngIf="selectedDate && selectedTime">
+        <h4>Récapitulatif</h4>
+        <div class="summary-item">
+          <span>Date:</span>
+          <span>{{selectedDate | date:'fullDate'}}</span>
+        </div>
+        <div class="summary-item">
+          <span>Heure:</span>
+          <span>{{selectedTime}}</span>
+        </div>
+        <div class="summary-item">
+          <span>Médecin:</span>
+          <span>Dr. {{doctor.user?.prenom}} {{doctor.user?.nom}}</span>
+        </div>
+        <div class="summary-item">
+          <span>Tarif:</span>
+          <span class="price">{{doctor.tarif_consultation}} FCFA</span>
+        </div>
+        <div class="summary-item">
+          <span>Mode de paiement:</span>
+          <span>{{paymentMethod === 'online' ? 'En ligne' : 'Au cabinet'}}</span>
+        </div>
+      </div>
+
+      <button class="btn btn-primary btn-lg w-100 mt-3" 
+              [disabled]="!selectedDate || !selectedTime || isBooking"
+              (click)="bookAppointment()">
+        <i class="fas fa-calendar-check"></i>
+        {{isBooking ? 'Réservation en cours...' : 'Confirmer le rendez-vous'}}
+      </button>
+    </div>
+  </div>
+
+  <div *ngIf="!isLoading && !doctor" class="error-state">
+    <i class="fas fa-exclamation-triangle"></i>
+    <h3>Médecin non trouvé</h3>
+    <p>Impossible de charger les informations du médecin.</p>
+    <button class="btn btn-primary" routerLink="/doctors">
+      <i class="fas fa-arrow-left"></i>
+      Retour aux médecins
+    </button>
+  </div>
+</div>

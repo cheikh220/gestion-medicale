@@ -1,0 +1,242 @@
+<div class="container">
+  <div class="page-header">
+    <h1 class="page-title">
+      <i class="fas fa-user-injured"></i>
+      Tableau de Bord Patient
+    </h1>
+    <p class="page-subtitle">Bienvenue sur votre espace personnel</p>
+  </div>
+
+  <!-- Message d'erreur -->
+  <div *ngIf="hasError" class="error-message-banner">
+    <i class="fas fa-exclamation-triangle"></i>
+    <span>{{ errorMessage }}</span>
+    <button class="btn-retry" (click)="retryLoading()">
+      <i class="fas fa-redo"></i> Réessayer
+    </button>
+  </div>
+
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-icon">
+        <i class="fas fa-calendar-check"></i>
+      </div>
+      <div class="stat-content">
+        <div class="stat-number">{{ upcomingAppointments.length }}</div>
+        <div class="stat-label">RDV à venir</div>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon">
+        <i class="fas fa-user-md"></i>
+      </div>
+      <div class="stat-content">
+        <div class="stat-number">{{ doctorsCount }}</div>
+        <div class="stat-label">Médecins disponibles</div>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon">
+        <i class="fas fa-history"></i>
+      </div>
+      <div class="stat-content">
+        <div class="stat-number">{{ recentAppointments.length }}</div>
+        <div class="stat-label">RDV passés</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="dashboard-sections">
+    <!-- Rendez-vous à venir -->
+    <div class="section-card">
+      <h3>
+        <i class="fas fa-calendar-alt"></i>
+        Rendez-vous à venir
+      </h3>
+      
+      <!-- État de chargement -->
+      <div *ngIf="isLoading" class="loading-state">
+        <i class="fas fa-spinner fa-spin fa-2x"></i>
+        <p>Chargement des rendez-vous...</p>
+      </div>
+
+      <!-- État vide -->
+      <div *ngIf="!isLoading && !hasError && upcomingAppointments.length === 0" class="empty-state">
+        <i class="fas fa-calendar-times fa-3x"></i>
+        <h4>Aucun rendez-vous à venir</h4>
+        <p>Vous n'avez pas de rendez-vous programmé.</p>
+        <button class="btn btn-primary" (click)="navigateToDoctors()">
+          <i class="fas fa-search"></i>
+          Trouver un médecin
+        </button>
+      </div>
+
+      <!-- État d'erreur -->
+      <div *ngIf="hasError && !isLoading" class="error-state">
+        <i class="fas fa-exclamation-circle fa-3x"></i>
+        <h4>Erreur de chargement</h4>
+        <p>Impossible de charger les rendez-vous.</p>
+        <button class="btn btn-primary" (click)="retryLoading()">
+          <i class="fas fa-redo"></i>
+          Réessayer
+        </button>
+      </div>
+
+      <!-- Rendez-vous -->
+      <div *ngIf="!isLoading && !hasError && upcomingAppointments.length > 0">
+        <div *ngFor="let appointment of upcomingAppointments" class="appointment-item">
+          <div class="appointment-info">
+            <h4>Dr. {{ appointment.medecin?.user?.prenom }} {{ appointment.medecin?.user?.nom }}</h4>
+            <p><strong>Spécialité:</strong> {{ appointment.medecin?.specialite?.nom || 'Non spécifiée' }}</p>
+            <p><strong>Date:</strong> {{ appointment.date_rdv | date:'dd/MM/yyyy' }} à {{ appointment.heure_rdv }}</p>
+            <p *ngIf="appointment.medecin?.adresse_cabinet || appointment.medecin?.ville">
+              <strong>Lieu:</strong> 
+              {{ appointment.medecin?.adresse_cabinet }}
+              {{ appointment.medecin?.adresse_cabinet && appointment.medecin?.ville ? ', ' : '' }}
+              {{ appointment.medecin?.ville }}
+            </p>
+            <p><strong>Statut:</strong> 
+              <span class="status-badge" [ngClass]="getStatusClass(appointment.statut)">
+                {{ getStatusText(appointment.statut) }}
+              </span>
+            </p>
+            <p *ngIf="appointment.montant"><strong>Montant:</strong> {{ appointment.montant }} FCFA</p>
+          </div>
+          <div class="appointment-actions">
+            <button *ngIf="appointment.statut === 'en_attente'" class="btn btn-warning" (click)="payAppointment(appointment)">
+              <i class="fas fa-credit-card"></i> Payer
+            </button>
+            <button class="btn btn-success" (click)="downloadJustificatif(appointment.id)">
+              <i class="fas fa-file-pdf"></i> PDF
+            </button>
+            <button *ngIf="appointment.statut !== 'annule' && appointment.statut !== 'termine'" 
+                    class="btn btn-danger" (click)="cancelAppointment(appointment.id)">
+              <i class="fas fa-times"></i> Annuler
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Rendez-vous récents -->
+    <div class="section-card" *ngIf="recentAppointments.length > 0">
+      <h3>
+        <i class="fas fa-history"></i>
+        Rendez-vous récents
+      </h3>
+      <div *ngFor="let appointment of recentAppointments" class="appointment-item recent">
+        <div class="appointment-info">
+          <h4>Dr. {{ appointment.medecin?.user?.prenom }} {{ appointment.medecin?.user?.nom }}</h4>
+          <p><strong>Date:</strong> {{ appointment.date_rdv | date:'dd/MM/yyyy' }} à {{ appointment.heure_rdv }}</p>
+          <p><strong>Statut:</strong> 
+            <span class="status-badge" [ngClass]="getStatusClass(appointment.statut)">
+              {{ getStatusText(appointment.statut) }}
+            </span>
+          </p>
+        </div>
+        <div class="appointment-actions">
+          <button class="btn btn-success" (click)="downloadJustificatif(appointment.id)">
+            <i class="fas fa-file-pdf"></i> PDF
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Actions rapides -->
+    <div class="section-card">
+      <h3>
+        <i class="fas fa-bolt"></i>
+        Actions rapides
+      </h3>
+      <div class="quick-actions">
+        <button class="btn btn-primary" (click)="navigateToDoctors()">
+          <i class="fas fa-search"></i>
+          Trouver un médecin
+        </button>
+        <button class="btn btn-secondary" (click)="navigateToAppointments()">
+          <i class="fas fa-list"></i>
+          Mes rendez-vous
+        </button>
+        <button class="btn btn-outline-primary" (click)="navigateToChatIA()">
+          <i class="fas fa-robot"></i>
+          Assistant IA
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de paiement -->
+  <div *ngIf="showPaymentModal" class="modal-overlay">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>Paiement du rendez-vous</h3>
+        <button class="close-btn" (click)="closePaymentModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div *ngIf="selectedAppointment" class="appointment-details">
+          <p><strong>Médecin:</strong> Dr. {{ selectedAppointment.medecin?.user?.prenom }} {{ selectedAppointment.medecin?.user?.nom }}</p>
+          <p><strong>Date:</strong> {{ selectedAppointment.date_rdv | date:'dd/MM/yyyy' }} à {{ selectedAppointment.heure_rdv }}</p>
+          <p><strong>Montant:</strong> {{ selectedAppointment.montant }} FCFA</p>
+        </div>
+
+        <div class="payment-form" [formGroup]="paymentForm">
+          <h4>Informations de paiement</h4>
+          
+          <div class="form-group">
+            <label>Numéro de carte</label>
+            <input type="text" formControlName="cardNumber" 
+                   placeholder="1234 5678 9012 3456"
+                   [class.error]="cardNumber?.invalid && cardNumber?.touched">
+            <div *ngIf="cardNumber?.invalid && cardNumber?.touched" class="error-message">
+              <span *ngIf="cardNumber?.errors?.['required']">Le numéro de carte est requis</span>
+              <span *ngIf="cardNumber?.errors?.['pattern']">Le numéro de carte doit contenir 16 chiffres</span>
+            </div>
+          </div>
+          
+          <div class="form-group">
+            <label>Titulaire de la carte</label>
+            <input type="text" formControlName="cardHolder" 
+                   placeholder="Nom du titulaire"
+                   [class.error]="cardHolder?.invalid && cardHolder?.touched">
+            <div *ngIf="cardHolder?.invalid && cardHolder?.touched" class="error-message">
+              <span *ngIf="cardHolder?.errors?.['required']">Le nom du titulaire est requis</span>
+              <span *ngIf="cardHolder?.errors?.['minlength']">Le nom doit contenir au moins 3 caractères</span>
+            </div>
+          </div>
+          
+          <div class="form-row">
+            <div class="form-group">
+              <label>Date d'expiration</label>
+              <input type="text" formControlName="expiryDate" 
+                     placeholder="MM/AA"
+                     [class.error]="expiryDate?.invalid && expiryDate?.touched">
+              <div *ngIf="expiryDate?.invalid && expiryDate?.touched" class="error-message">
+                <span *ngIf="expiryDate?.errors?.['required']">La date d'expiration est requise</span>
+                <span *ngIf="expiryDate?.errors?.['pattern']">Format invalide (MM/AA)</span>
+              </div>
+            </div>
+            
+            <div class="form-group">
+              <label>CVV</label>
+              <input type="text" formControlName="cvv" 
+                     placeholder="123"
+                     [class.error]="cvv?.invalid && cvv?.touched">
+              <div *ngIf="cvv?.invalid && cvv?.touched" class="error-message">
+                <span *ngIf="cvv?.errors?.['required']">Le CVV est requis</span>
+                <span *ngIf="cvv?.errors?.['pattern']">Le CVV doit contenir 3 ou 4 chiffres</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" (click)="closePaymentModal()">Annuler</button>
+        <button class="btn btn-primary" (click)="processPayment()" [disabled]="paymentForm.invalid">
+          Payer maintenant
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

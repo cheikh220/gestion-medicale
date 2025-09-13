@@ -1,0 +1,100 @@
+<div class="container">
+  <div class="page-header">
+    <h1 class="page-title">
+      <i class="fas fa-robot"></i>
+      Assistant IA Médical
+    </h1>
+    <p class="page-subtitle">Posez vos questions de santé générales</p>
+  </div>
+
+  <div class="chat-layout">
+    <div class="chat-container">
+      <div class="chat-header">
+        <i class="fas fa-robot"></i>
+        <span>Assistant IA - Questions de Santé Générales</span>
+      </div>
+      
+      <div class="chat-messages" #chatMessages>
+        <div *ngFor="let message of messages" class="message" [class.user]="message.type === 'user'" [class.ai]="message.type === 'ai'">
+          <div class="message-avatar">
+            <i class="fas" [class.fa-user]="message.type === 'user'" [class.fa-robot]="message.type === 'ai'"></i>
+          </div>
+          <div class="message-bubble">
+            <p>{{ message.content }}</p>
+            <span class="message-time">{{ message.timestamp | date:'HH:mm' }}</span>
+          </div>
+        </div>
+        
+        <div *ngIf="isLoading" class="message ai">
+          <div class="message-avatar">
+            <i class="fas fa-robot"></i>
+          </div>
+          <div class="message-bubble">
+            <div class="typing-indicator">
+              <span></span>
+              <span></span>
+              <span></span>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="chat-input">
+        <input type="text" placeholder="Posez votre question..." 
+               [(ngModel)]="userMessage" 
+               (keypress)="onKeyPress($event)"
+               [disabled]="isLoading"
+               #chatInput>
+        <button (click)="sendMessage()" [disabled]="isLoading || !userMessage.trim()">
+          <i class="fas fa-paper-plane"></i>
+        </button>
+      </div>
+    </div>
+
+    <div class="chat-sidebar">
+      <div class="sidebar-card">
+        <h3>
+          <i class="fas fa-lightbulb"></i>
+          Suggestions
+        </h3>
+        <div class="suggestions-list">
+          <button class="suggestion-btn" (click)="askSuggestedQuestion('Comment prendre soin de ma peau ?')">
+            <i class="fas fa-question-circle"></i>
+            Soins de la peau
+          </button>
+          <button class="suggestion-btn" (click)="askSuggestedQuestion('Quand consulter un cardiologue ?')">
+            <i class="fas fa-heart"></i>
+            Cardiologie
+          </button>
+          <button class="suggestion-btn" (click)="askSuggestedQuestion('Symptômes à surveiller chez un enfant')">
+            <i class="fas fa-child"></i>
+            Pédiatrie
+          </button>
+          <button class="suggestion-btn" (click)="askSuggestedQuestion('Comment utiliser la plateforme ?')">
+            <i class="fas fa-info-circle"></i>
+            Aide plateforme
+          </button>
+        </div>
+      </div>
+
+      <div class="sidebar-card">
+        <h3>
+          <i class="fas fa-info-circle"></i>
+          Informations
+        </h3>
+        <div class="info-content">
+          <p>L'assistant IA peut vous aider pour :</p>
+          <ul>
+            <li>Questions générales sur la santé</li>
+            <li>Orientation vers des spécialistes</li>
+            <li>Informations sur les symptômes</li>
+            <li>Conseils de prévention</li>
+          </ul>
+          <p class="disclaimer">
+            <strong>Note :</strong> Ceci ne remplace pas une consultation médicale.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

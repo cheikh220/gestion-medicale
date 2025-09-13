@@ -1,0 +1,247 @@
+.payment-container {
+  max-width: 800px;
+  margin: 2rem auto;
+}
+
+.summary-card {
+  background: white;
+  padding: 2rem;
+  border-radius: 15px;
+  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+  margin-bottom: 2rem;
+}
+
+.summary-card h3 {
+  color: #333;
+  margin-bottom: 1.5rem;
+  text-align: center;
+}
+
+.summary-item {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 0;
+  border-bottom: 1px solid #e1e8f0;
+}
+
+.summary-item:last-child {
+  border-bottom: none;
+}
+
+.summary-item i {
+  width: 20px;
+  color: #667eea;
+}
+
+.summary-text {
+  flex: 1;
+}
+
+.summary-text strong {
+  display: block;
+  color: #333;
+  font-size: 0.9rem;
+  margin-bottom: 0.25rem;
+}
+
+.summary-text span {
+  color: #666;
+}
+
+.summary-divider {
+  height: 1px;
+  background: #e1e8f0;
+  margin: 1rem 0;
+}
+
+.summary-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1.5rem 0 0;
+  font-size: 1.2rem;
+}
+
+.amount {
+  color: #28a745;
+  font-weight: bold;
+}
+
+.payment-form {
+  background: white;
+  padding: 2rem;
+  border-radius: 15px;
+  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+}
+
+.payment-form h3 {
+  color: #333;
+  margin-bottom: 1.5rem;
+  text-align: center;
+}
+
+.card-preview {
+  margin-bottom: 2rem;
+}
+
+.credit-card {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  padding: 2rem;
+  border-radius: 15px;
+  height: 180px;
+  position: relative;
+  overflow: hidden;
+}
+
+.card-chip {
+  font-size: 2rem;
+  margin-bottom: 1rem;
+  opacity: 0.8;
+}
+
+.card-number {
+  font-size: 1.5rem;
+  letter-spacing: 2px;
+  margin-bottom: 1.5rem;
+  font-family: 'Courier New', monospace;
+}
+
+.card-details {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+}
+
+.card-holder, .card-expiry {
+  display: flex;
+  flex-direction: column;
+}
+
+.card-holder small, .card-expiry small {
+  font-size: 0.7rem;
+  opacity: 0.8;
+  margin-bottom: 0.25rem;
+}
+
+.card-holder span, .card-expiry span {
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.payment-fields {
+  margin-top: 2rem;
+}
+
+.security-info {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  color: #28a745;
+  margin: 1.5rem 0;
+  padding: 1rem;
+  background: #f8f9ff;
+  border-radius: 8px;
+  font-weight: 500;
+}
+
+.payment-status {
+  background: white;
+  padding: 2rem;
+  border-radius: 15px;
+  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+}
+
+.status-card {
+  text-align: center;
+  padding: 2rem;
+}
+
+.status-icon {
+  font-size: 4rem;
+  margin-bottom: 1.5rem;
+}
+
+.status-card.success .status-icon {
+  color: #28a745;
+}
+
+.status-card.failed .status-icon {
+  color: #dc3545;
+}
+
+.status-card h3 {
+  color: #333;
+  margin-bottom: 1rem;
+}
+
+.status-card p {
+  color: #666;
+  margin-bottom: 2rem;
+  line-height: 1.5;
+}
+
+.status-actions {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .payment-container {
+    margin: 1rem;
+  }
+  
+  .summary-card, .payment-form, .payment-status {
+    padding: 1.5rem;
+  }
+  
+  .credit-card {
+    padding: 1.5rem;
+    height: 160px;
+  }
+  
+  .card-number {
+    font-size: 1.2rem;
+  }
+  
+  .status-actions {
+    flex-direction: column;
+  }
+  
+  .status-actions .btn {
+    width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  .summary-item {
+    flex-direction: column;
+    text-align: center;
+    gap: 0.5rem;
+  }
+  
+  .summary-item i {
+    align-self: center;
+  }
+  
+  .credit-card {
+    height: 140px;
+    padding: 1rem;
+  }
+  
+  .card-number {
+    font-size: 1rem;
+    margin-bottom: 1rem;
+  }
+  
+  .card-details {
+    flex-direction: column;
+    gap: 0.5rem;
+    align-items: flex-start;
+  }
+}

@@ -1,0 +1,49 @@
+<header class="header">
+  <nav class="nav-bar">
+    <div class="logo" routerLink="/">
+      <i class="fas fa-user-md"></i>
+      <h1>MediPlatform</h1>
+    </div>
+
+    <!-- Navigation visible uniquement si connecté -->
+    <ng-container *ngIf="isLoggedIn$ | async">
+      <div class="nav-links">
+        <span *ngIf="isPatient()" class="nav-link" routerLink="/patient/dashboard" routerLinkActive="active">
+          <strong>Tableau de Bord Patient</strong>
+        </span>
+        <span *ngIf="isMedecin()" class="nav-link" routerLink="/doctor/dashboard" routerLinkActive="active">
+          <strong>Tableau de Bord Medecin</strong>
+        </span>
+        <span *ngIf="isAdmin()" class="nav-link" routerLink="/admin/dashboard" routerLinkActive="active">
+          <strong>Tableau de Bord Admin</strong>
+        </span>
+
+
+      </div>
+
+      <div class="auth-buttons">
+        <span class="user-welcome">
+          Bonjour, {{ currentUser?.prenom }}
+        </span>
+        <span class="btn btn-secondary" (click)="logout()">
+          <i class="fas fa-sign-out-alt"></i>
+          Déconnexion
+        </span>
+      </div>
+    </ng-container>
+
+    <!-- Non connecté -->
+    <ng-template [ngIf]="(isLoggedIn$ | async) === false">
+      <div class="auth-buttons">
+        <span class="btn btn-secondary" routerLink="/login">
+          <i class="fas fa-sign-in-alt"></i>
+          Connexion
+        </span>
+        <span class="btn btn-primary" routerLink="/register">
+          <i class="fas fa-user-plus"></i>
+          Inscription
+        </span>
+      </div>
+    </ng-template>
+  </nav>
+</header>

@@ -1,0 +1,183 @@
+<div class="container">
+  <div *ngIf="isLoading" class="loading-state">
+    <i class="fas fa-spinner fa-spin"></i>
+    <p>Chargement de la confirmation...</p>
+  </div>
+
+  <!-- Messages d'état d'email -->
+  <div *ngIf="emailStatus === 'sending'" class="alert alert-info">
+    <i class="fas fa-envelope"></i>
+    Envoi de l'email de confirmation en cours...
+  </div>
+
+  <div *ngIf="emailStatus === 'success'" class="alert alert-success">
+    <i class="fas fa-check-circle"></i>
+    ✅ Email de confirmation envoyé avec succès !
+  </div>
+
+  <div *ngIf="emailStatus === 'error'" class="alert alert-danger">
+    <i class="fas fa-exclamation-circle"></i>
+    ❌ Erreur lors de l'envoi de l'email: {{ emailError }}
+    <button (click)="retrySendEmail()" class="btn btn-sm btn-outline-danger ms-2">
+      <i class="fas fa-redo"></i>
+      Réessayer
+    </button>
+  </div>
+
+  <div *ngIf="!isLoading && appointment" class="confirmation-container">
+    <div class="confirmation-header">
+      <div class="success-icon">
+        <i class="fas fa-check-circle"></i>
+      </div>
+      <h1>Rendez-vous Confirmé !</h1>
+      <p class="subtitle">Votre rendez-vous a été réservé avec succès</p>
+    </div>
+
+    <div class="confirmation-card">
+      <div class="card-header">
+        <h2>Détails du Rendez-vous</h2>
+        <span class="reference">Ref: {{appointment.reference_paiement || 'N/A'}}</span>
+      </div>
+
+      <div class="card-body">
+        <div class="info-grid">
+          <div class="info-item">
+            <i class="fas fa-user-md"></i>
+            <div class="info-content">
+              <label>Médecin</label>
+              <strong>Dr. {{appointment.medecin?.user?.prenom}} {{appointment.medecin?.user?.nom}}</strong>
+            </div>
+          </div>
+
+          <div class="info-item">
+            <i class="fas fa-stethoscope"></i>
+            <div class="info-content">
+              <label>Spécialité</label>
+              <strong>{{appointment.medecin?.specialite?.nom}}</strong>
+            </div>
+          </div>
+
+          <div class="info-item">
+            <i class="fas fa-calendar"></i>
+            <div class="info-content">
+              <label>Date</label>
+              <strong>{{ formatFullDate(appointment.date_rdv) }}</strong>
+            </div>
+          </div>
+
+          <div class="info-item">
+            <i class="fas fa-clock"></i>
+            <div class="info-content">
+              <label>Heure</label>
+              <strong>{{ formatDisplayTime(appointment.heure_rdv) }}</strong>
+            </div>
+          </div>
+
+          <div class="info-item">
+            <i class="fas fa-map-marker-alt"></i>
+            <div class="info-content">
+              <label>Lieu</label>
+              <strong>{{appointment.medecin?.adresse_cabinet}}, {{appointment.medecin?.ville}}</strong>
+            </div>
+          </div>
+
+          <div class="info-item">
+            <i class="fas fa-money-bill-wave"></i>
+            <div class="info-content">
+              <label>Montant</label>
+              <strong class="price">{{appointment.montant}} FCFA</strong>
+            </div>
+          </div>
+
+          <div class="info-item">
+            <i class="fas fa-credit-card"></i>
+            <div class="info-content">
+              <label>Paiement</label>
+              <strong>{{appointment.mode_paiement === 'en_ligne' ? 'En ligne' : 'Au cabinet'}}</strong>
+            </div>
+          </div>
+
+          <div class="info-item">
+            <i class="fas fa-info-circle"></i>
+            <div class="info-content">
+              <label>Statut</label>
+              <strong [class]="'status-' + appointment.statut">
+                {{appointment.statut}}
+              </strong>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-footer">
+        <div class="actions">
+          <button class="btn btn-primary" (click)="downloadCertificate()">
+            <i class="fas fa-download"></i>
+            Télécharger le justificatif
+          </button>
+          
+          <button class="btn btn-outline-primary" (click)="goToAppointments()">
+            <i class="fas fa-list"></i>
+            Mes rendez-vous
+          </button>
+          
+          <button class="btn btn-secondary" (click)="goToHome()">
+            <i class="fas fa-home"></i>
+            Accueil
+          </button>
+        </div>
+
+        <div class="additional-info">
+          <div class="reminder">
+            <i class="fas fa-bell"></i>
+            <span>Vous recevrez un rappel 24h avant votre rendez-vous</span>
+          </div>
+          
+          <div class="email-notice">
+            <i class="fas fa-envelope"></i>
+            <span>Un email de confirmation a été envoyé à votre adresse</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="next-steps">
+      <h3>Prochaines étapes</h3>
+      <div class="steps">
+        <div class="step">
+          <div class="step-number">1</div>
+          <div class="step-content">
+            <h4>Préparez vos documents</h4>
+            <p>Carte d'identité, carte vitale, ordonnances précédentes</p>
+          </div>
+        </div>
+        
+        <div class="step">
+          <div class="step-number">2</div>
+          <div class="step-content">
+            <h4>Arrivez à l'heure</h4>
+            <p>Présentez-vous 10 minutes avant l'heure du rendez-vous</p>
+          </div>
+        </div>
+        
+        <div class="step">
+          <div class="step-number">3</div>
+          <div class="step-content">
+            <h4>Annulation</h4>
+            <p>En cas d'empêchement, annulez au moins 24h à l'avance</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="!isLoading && !appointment" class="error-state">
+    <i class="fas fa-exclamation-triangle"></i>
+    <h3>Rendez-vous non trouvé</h3>
+    <p>Impossible de charger les détails du rendez-vous.</p>
+    <button class="btn btn-primary" routerLink="/appointments">
+      <i class="fas fa-arrow-left"></i>
+      Mes rendez-vous
+    </button>
+  </div>
+</div>

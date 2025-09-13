@@ -1,0 +1,190 @@
+<div class="container">
+  <div class="page-header">
+    <h1 class="page-title">
+      <i class="fas fa-credit-card"></i>
+      Paiement Sécurisé
+    </h1>
+    <p class="page-subtitle">Finalisez votre rendez-vous en toute sécurité</p>
+  </div>
+
+  <div *ngIf="isLoading" class="loading-state">
+    <i class="fas fa-spinner fa-spin"></i>
+    <p>Chargement des informations de paiement...</p>
+  </div>
+
+  <div *ngIf="!isLoading && appointment" class="payment-container">
+    <!-- Récapitulatif -->
+    <div class="summary-card">
+      <h3>Votre rendez-vous</h3>
+      <div class="summary-content">
+        <div class="summary-item">
+          <i class="fas fa-user-md"></i>
+          <div class="summary-text">
+            <strong>Médecin</strong>
+            <span>Dr. {{appointment.medecin?.user?.prenom}} {{appointment.medecin?.user?.nom}}</span>
+          </div>
+        </div>
+        
+        <div class="summary-item">
+          <i class="fas fa-stethoscope"></i>
+          <div class="summary-text">
+            <strong>Spécialité</strong>
+            <span>{{appointment.medecin?.specialite?.nom}}</span>
+          </div>
+        </div>
+        
+        <div class="summary-item">
+          <i class="fas fa-calendar"></i>
+          <div class="summary-text">
+            <strong>Date</strong>
+            <span>{{appointment.date_rdv | date:'fullDate'}}</span>
+          </div>
+        </div>
+        
+        <div class="summary-item">
+          <i class="fas fa-clock"></i>
+          <div class="summary-text">
+            <strong>Heure</strong>
+            <span>{{appointment.heure_rdv}}</span>
+          </div>
+        </div>
+        
+        <div class="summary-divider"></div>
+        
+        <div class="summary-total">
+          <strong>Total à payer</strong>
+          <span class="amount">{{appointment.montant}} FCFA</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Formulaire de paiement -->
+    <div class="payment-form" *ngIf="paymentStatus === 'pending'">
+      <h3>Informations de paiement</h3>
+      
+      <div class="card-preview">
+        <div class="credit-card">
+          <div class="card-chip">
+            <i class="fas fa-microchip"></i>
+          </div>
+          <div class="card-number">
+            {{paymentData.details_paiement.cardNumber || '•••• •••• •••• ••••'}}
+          </div>
+          <div class="card-details">
+            <div class="card-holder">
+              <small>Titulaire</small>
+              <span>{{paymentData.details_paiement.cardHolder || 'NOM PRÉNOM'}}</span>
+            </div>
+            <div class="card-expiry">
+              <small>Expiration</small>
+              <span>{{paymentData.details_paiement.expiryDate || 'MM/AA'}}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <form (ngSubmit)="processPayment()" class="payment-fields">
+        <div class="form-group">
+          <label for="cardNumber">Numéro de carte</label>
+          <input type="text" id="cardNumber" class="form-control"
+                 placeholder="1234 5678 9012 3456"
+                 [(ngModel)]="paymentData.details_paiement.cardNumber" 
+                 (input)="formatCardNumber()"
+                 name="cardNumber" 
+                 maxlength="19"
+                 required>
+        </div>
+
+        <div class="form-group">
+          <label for="cardHolder">Titulaire de la carte</label>
+          <input type="text" id="cardHolder" class="form-control"
+                 placeholder="JEAN DUPONT"
+                 [(ngModel)]="paymentData.details_paiement.cardHolder"
+                 name="cardHolder"
+                 required>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="expiryDate">Date d'expiration</label>
+            <input type="text" id="expiryDate" class="form-control"
+                   placeholder="MM/AA"
+                   [(ngModel)]="paymentData.details_paiement.expiryDate"
+                   (input)="formatExpiryDate()"
+                   name="expiryDate"
+                   maxlength="5"
+                   required>
+          </div>
+
+          <div class="form-group">
+            <label for="cvv">CVV</label>
+            <input type="password" id="cvv" class="form-control"
+                   placeholder="123"
+                   [(ngModel)]="paymentData.details_paiement.cvv"
+                   name="cvv"
+                   maxlength="4"
+                   required>
+          </div>
+        </div>
+
+        <div class="security-info">
+          <i class="fas fa-lock"></i>
+          <span>Paiement sécurisé par CinetPay</span>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-lg w-100"
+                [disabled]="isProcessing">
+          <i class="fas fa-lock"></i>
+          {{isProcessing ? 'Traitement en cours...' : 'Payer ' + (appointment.montant || 0) + ' FCFA'}}
+        </button>
+        
+        <button type="button" class="btn btn-outline-secondary w-100 mt-2"
+                (click)="cancelPayment()">
+          <i class="fas fa-times"></i>
+          Annuler
+        </button>
+      </form>
+    </div>
+
+    <!-- Statut du paiement -->
+    <div *ngIf="paymentStatus !== 'pending'" class="payment-status">
+      <div class="status-card" [class.success]="paymentStatus === 'success'" 
+           [class.failed]="paymentStatus === 'failed'">
+        
+        <div class="status-icon">
+          <i *ngIf="paymentStatus === 'success'" class="fas fa-check-circle"></i>
+          <i *ngIf="paymentStatus === 'failed'" class="fas fa-times-circle"></i>
+        </div>
+        
+        <h3>{{paymentStatus === 'success' ? 'Paiement Réussi!' : 'Échec du Paiement'}}</h3>
+        
+        <p *ngIf="paymentStatus === 'success'">
+          Votre rendez-vous a été confirmé. Un email de confirmation a été envoyé.
+        </p>
+        
+        <p *ngIf="paymentStatus === 'failed'">
+          Une erreur s'est produite lors du traitement de votre paiement.
+        </p>
+
+        <div class="status-actions">
+          <button *ngIf="paymentStatus === 'success'" class="btn btn-primary"
+                  (click)="router.navigate(['/appointment-confirmation', appointmentId])">
+            <i class="fas fa-eye"></i>
+            Voir la confirmation
+          </button>
+          
+          <button *ngIf="paymentStatus === 'failed'" class="btn btn-primary"
+                  (click)="paymentStatus = 'pending'">
+            <i class="fas fa-redo"></i>
+            Réessayer
+          </button>
+          
+          <button class="btn btn-outline-primary" routerLink="/doctors">
+            <i class="fas fa-arrow-left"></i>
+            Retour aux médecins
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
